@@ -1,0 +1,305 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<body>
+
+<div class="page">
+
+    <!-- ================= HEADER ================= -->
+
+   <header class="hero">
+
+    <div class="logo">
+
+        <img src="{{ url_for('static', filename='logo.png') }}"alt="ReLife AI Logo">
+
+    </div>
+
+    <p class="hero-subtitle">Intelligent Device Lifecycle Decision Support Platform</p>
+
+</header>
+    <!-- ================= INPUT CARD ================= -->
+
+    <section class="card input-card">
+
+        <div class="section-header">
+
+            <h2>Device Specifications</h2>
+
+            <p>Enter your device details to receive an Machine Learning-powered lifecycle recommendation.</p>
+
+        </div>
+
+        <form id="predictionForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>RAM</label>
+
+                    <input type="number" id="RAM_GB" name="RAM_GB" placeholder="8 GB" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Battery Capacity</label>
+
+                    <input type="number" id="Battery_mAh" name="Battery_mAh" placeholder="5000 mAh" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Processor Score</label>
+
+                    <input type="number" id="Processor_Score" name="Processor_Score" placeholder="850" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Device Price</label>
+
+                    <input type="number" id="Price_INR" name="Price_INR" placeholder="₹25,000" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Device Age</label>
+
+                    <input type="number" id="Device_Age" name="Device_Age" placeholder="2 Years" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Total Camera</label>
+
+                    <input type="number" id="Total_Camera_MP" name="Total_Camera_MP" placeholder="108 MP" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Screen Size</label>
+
+                    <input type="number" step="0.1" id="Screen_Inches" name="Screen_Inches" placeholder="6.7 Inches" required>
+
+                </div>
+
+                <div class="form-group">
+
+                    <label>Weight</label>
+
+                    <input type="number" step="0.1" id="Weight_g" name="Weight_g" placeholder="195 g" required>
+
+                </div>
+
+            </div>
+
+            <button class="analyze-btn" type="submit"> Analyze Device </button>
+
+        </form>
+
+    </section>
+
+   <!-- ================= RESULTS ================= -->
+
+<section id="result" class="results-section"></section>
+
+    <!--{% if recommendation %}
+    <div class="result">
+
+        <h2>Recommendation</h2>
+
+        <h1>{{ recommendation }}</h1>
+
+        <h3>Confidence : {{ confidence }}%</h3>
+
+    </div>
+
+    {% endif %}
+
+</div>!-->
+
+<script>
+
+document.getElementById("predictionForm").addEventListener("submit", async function(e){
+
+    e.preventDefault();
+
+    const data = {
+
+        RAM_GB: Number(document.getElementById("RAM_GB").value),
+
+        Battery_mAh: Number(document.getElementById("Battery_mAh").value),
+
+        Processor_Score: Number(document.getElementById("Processor_Score").value),
+
+        Price_INR: Number(document.getElementById("Price_INR").value),
+
+        Device_Age: Number(document.getElementById("Device_Age").value),
+
+        Total_Camera_MP: Number(document.getElementById("Total_Camera_MP").value),
+
+        Screen_Inches: Number(document.getElementById("Screen_Inches").value),
+
+        Weight_g: Number(document.getElementById("Weight_g").value)
+
+    };
+
+    const response = await fetch("/predict",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify(data)
+
+    });
+
+    const result = await response.json();
+    console.log(result);
+
+// Recommendation Color
+let recommendationColor = "#16a34a";
+
+// AI Summary
+let recommendationSummary = "";
+
+switch(result.Recommendation){
+
+    case "Reuse":
+        recommendationColor = "#16a34a";   // Green
+        recommendationSummary =
+        "Your device is in good condition and can continue to be used efficiently with regular maintenance.";
+        break;
+
+    case "Repair":
+        recommendationColor = "#2563eb";   // Blue
+        recommendationSummary =
+        "Repairing the device is the most cost-effective option and will significantly extend its usable life.";
+        break;
+
+    case "Refurbish":
+        recommendationColor = "#ea580c";   // Orange
+        recommendationSummary =
+        "Refurbishment is recommended to restore performance and maximize the remaining value of your device.";
+        break;
+
+    case "Replace":
+        recommendationColor = "#dc2626";   // Red
+        recommendationSummary =
+        "Replacing the device is the better long-term decision due to its declining hardware condition.";
+        break;
+}
+
+document.getElementById("result").innerHTML = `
+
+<div class="recommendation-card card">
+
+    <div class="section-title"><h2><i class="fa-solid fa-robot"></i>AI Recommendation</h2></div>
+
+    <h1 class="recommendation-value"style="color:${recommendationColor};">${result.Recommendation}</h1>
+
+<p class="recommendation-summary">${recommendationSummary}</p>
+
+    <div class="recommendation-stats"><div class="stat-box">
+
+            <span class="label"><i class="fa-solid fa-bullseye"></i>Confidence</span><h3>${result.Confidence}%</h3>
+
+        </div>
+
+        <div class="stat-box"><span class="label"><i class="fa-solid fa-gauge-high"></i>Device Score</span>
+
+            <h3>${result.DeviceScore}/100</h3>
+
+        </div>
+
+        <div class="stat-box"><span class="label"><i class="fa-regular fa-clock"></i>Remaining Life</span><h3>${result.RemainingLife} Years</h3>
+
+        </div>
+
+        <div class="stat-box">
+
+            <span class="label"><i class="fa-solid fa-screwdriver-wrench"></i>Repair Cost</span><h3>₹${result.RepairCost}</h3>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="info-grid">
+
+    <div class="card"><h2><i class="fa-solid fa-circle-info"></i>AI Explanation</h2>
+
+        <ul class="reason-list">
+
+            ${result.Reasons.map(reason =>`<li>${reason}</li>`).join("")}
+
+        </ul>
+
+    </div>
+
+    <div class="card">
+
+        <h2><i class="fa-solid fa-list-check"></i>Recommended Action Plan</h2>
+
+        <div class="action-plan">${result.ActionPlan}</div>
+
+    </div>
+
+</div>
+
+<div class="sustainability-section">
+
+    <div class="metric-card">
+
+        <h3><i class="fa-solid fa-leaf"></i>CO₂ Saved</h3>
+
+        <div class="metric-value">${result.CO2Saved} kg</div>
+
+        <p>Estimated carbon emissions avoided.</p>
+
+    </div>
+     <div class="metric-card">
+
+        <h3><i class="fa-solid fa-droplet"></i>Water Saved</h3>
+
+        <div class="metric-value">${result.WaterSaved} L</div>
+
+        <p>Estimated manufacturing water conserved.</p>
+
+    </div>
+
+    <div class="metric-card">
+
+        <h3><i class="fa-solid fa-recycle"></i>E-Waste Prevented</h3>
+
+        <div class="metric-value">${result.EWasteSaved} kg</div>
+
+        <p> Electronic waste diverted from disposal.</p>
+
+    </div>
+
+</div>
+`;
+});
+</script>
+
+</body>
+</html>

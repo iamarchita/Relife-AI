@@ -1,0 +1,26 @@
+{
+    "RAM_GB": {
+        "min": 2,
+        "max": 64
+    },
+    "Battery_mAh": {
+        "min": 2000,
+        "max": 7000
+    },
+    "Processor_Score": {
+        "min": 1000,
+        "max": 30000
+    },
+    "Total_Camera_MP": {
+        "min": 8,
+        "max": 200
+    },
+    "Device_Age": {
+        "min": 0,
+        "max": 8
+    },
+    "Weight_g": {
+        "min": 135,
+        "max": 433
+    }
+}
